@@ -57,6 +57,10 @@ use handler::modpack_builder::{
     delete_modpack_instance, export_modpack_instance, get_modpack_dir, list_modpack_instances,
     load_modpack_instance, rename_modpack_instance, save_modpack_instance,
 };
+use handler::redstone::{
+    redapi_categories, redapi_download, redapi_health, redapi_item, redapi_preview,
+    redapi_search, redapi_source_info, redapi_sources, redapi_start_service,
+};
 use handler::modpack_installer_handler::{
     cancel_modpack_install, delete_cached_modpack_cmd, delete_version_dir_cmd,
     detect_modpack_format_cmd, install_modpack_from_zip_cmd, list_cached_modpacks_cmd,
@@ -270,6 +274,15 @@ pub fn run() {
             export_launch_report,
             get_modrinth_required_dependencies,
             get_curseforge_required_dependencies,
+            redapi_health,
+            redapi_sources,
+            redapi_categories,
+            redapi_search,
+            redapi_item,
+            redapi_preview,
+            redapi_source_info,
+            redapi_download,
+            redapi_start_service,
             get_update_status,
             check_for_updates,
             download_update,

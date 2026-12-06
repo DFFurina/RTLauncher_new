@@ -79,3 +79,6 @@ gen_latest_json.js
 /pr_description
 /packages/theme-cli/dist/
 
+
+# redapi sidecar (37MB, built locally)
+src-tauri/binaries/

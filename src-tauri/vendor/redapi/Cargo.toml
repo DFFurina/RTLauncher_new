@@ -1,0 +1,20 @@
+[package]
+name = "redapi"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.77.2"
+description = "RedAPI 的 Rust 客户端，给 RTLauncher 接入用"
+license = "MIT"
+repository = "https://github.com/DFFurina/RedAPI"
+
+[dependencies]
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["fs", "io-util", "macros", "rt-multi-thread"] }
+futures = "0.3"
+thiserror = "1.0"
+url = "2.2"
+
+[dev-dependencies]
+tokio = { version = "1.0", features = ["full"] }

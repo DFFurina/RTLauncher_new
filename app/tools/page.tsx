@@ -175,6 +175,35 @@ export default function ToolsPage() {
             </motion.div>
           </div>
 
+          {/* 投影站 */}
+          <motion.div
+            whileHover={{ scale: 1.005 }}
+            className="rounded-2xl border border-border bg-card overflow-hidden"
+          >
+            <div className="p-5 bg-gradient-to-br from-rose-500/10 to-transparent">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-rose-500/15">
+                  <Box className="size-5 text-rose-500" />
+                </div>
+                <Badge variant="outline" className="text-[10px]">
+                  RedAPI
+                </Badge>
+              </div>
+              <h3 className="font-semibold text-base">{t("tools.projections.entryTitle")}</h3>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                {t("tools.projections.entryDesc")}
+              </p>
+              <Button
+                className="mt-4 w-full gap-2"
+                variant="outline"
+                onClick={() => router.push("/tools/projections")}
+              >
+                <Box className="size-4" />
+                {t("tools.projections.open")}
+              </Button>
+            </div>
+          </motion.div>
+
           {/* 已有实例列表 */}
           <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-center justify-between mb-4">

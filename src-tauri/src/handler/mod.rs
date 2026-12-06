@@ -19,6 +19,8 @@ pub mod mod_links;
 pub mod mod_parser;
 #[allow(dead_code)]
 pub mod modpack_builder;
+#[allow(dead_code, non_snake_case)]
+pub mod redstone;
 #[allow(non_snake_case)]
 pub mod modpack_installer_handler;
 #[allow(dead_code, non_snake_case)]
