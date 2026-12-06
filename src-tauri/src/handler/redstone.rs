@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use redapi::{Category, Client, Health, Item, ItemQuery, Page, SourceInfo, SourceLoc};
+use redapi::{Category, Client, Health, Item, ItemQuery, Page, SourceInfo, SourceLoc, WikiArticle, WikiQuery};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};
 
@@ -141,6 +141,38 @@ pub async fn redapi_source_info(
 ) -> Result<SourceLoc, String> {
     let c = make_client(baseUrl)?;
     c.source(&uid).await.map_err(|e| e.to_string())
+}
+
+/// wiki（刻萌百科）文章列表
+#[tauri::command]
+pub async fn redapi_wiki(
+    baseUrl: Option<String>,
+    q: Option<String>,
+    category: Option<String>,
+    page: Option<u32>,
+    limit: Option<u32>,
+) -> Result<Page<WikiArticle>, String> {
+    let c = make_client(baseUrl)?;
+    let mut query = WikiQuery::new()
+        .page(page.unwrap_or(1))
+        .limit(limit.unwrap_or(20));
+    if let Some(v) = q.filter(|v| !v.trim().is_empty()) {
+        query = query.q(v);
+    }
+    if let Some(v) = category.filter(|v| !v.trim().is_empty()) {
+        query = query.category(v);
+    }
+    c.wiki_articles(&query).await.map_err(|e| e.to_string())
+}
+
+/// wiki 文章详情
+#[tauri::command]
+pub async fn redapi_wiki_article(
+    baseUrl: Option<String>,
+    id: String,
+) -> Result<WikiArticle, String> {
+    let c = make_client(baseUrl)?;
+    c.wiki_article(&id).await.map_err(|e| e.to_string())
 }
 
 /// 下载到指定目录，返回 taskId；进度走 redapi-download-progress / -finished

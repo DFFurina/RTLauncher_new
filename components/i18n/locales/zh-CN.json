@@ -428,6 +428,7 @@
     "diagnostics": "诊断",
     "downloads": "下载",
     "multiplayer": "联机",
+    "projections": "投影站",
     "tools": "工具",
     "settings": "设置"
   },
@@ -590,10 +591,9 @@
     "thisWillBePermanentlyRemovedFromDisk": "将从磁盘永久删除：",
     "projections": {
       "title": "投影站",
-      "entryTitle": "投影站",
-      "entryDesc": "MCS、MCIMG、红石档案馆、RedenMC 等七个站点一起搜，直接下到当前实例的 schematics。",
-      "open": "打开投影站",
       "subtitle": "七个站点的投影一起搜，下到当前实例的 schematics",
+      "tabItems": "投影",
+      "tabWiki": "Wiki",
       "searchPlaceholder": "搜装置、搜作者，比如「活塞门」",
       "allSources": "全部来源",
       "sortLatest": "最新",

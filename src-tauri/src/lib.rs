@@ -59,7 +59,8 @@ use handler::modpack_builder::{
 };
 use handler::redstone::{
     redapi_categories, redapi_download, redapi_health, redapi_item, redapi_preview,
-    redapi_search, redapi_source_info, redapi_sources, redapi_start_service,
+    redapi_search, redapi_source_info, redapi_sources, redapi_start_service, redapi_wiki,
+    redapi_wiki_article,
 };
 use handler::modpack_installer_handler::{
     cancel_modpack_install, delete_cached_modpack_cmd, delete_version_dir_cmd,
@@ -283,6 +284,8 @@ pub fn run() {
             redapi_source_info,
             redapi_download,
             redapi_start_service,
+            redapi_wiki,
+            redapi_wiki_article,
             get_update_status,
             check_for_updates,
             download_update,

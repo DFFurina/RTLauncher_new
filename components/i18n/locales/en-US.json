@@ -428,6 +428,7 @@
     "diagnostics": "Diagnostics",
     "downloads": "Downloads",
     "multiplayer": "Multiplayer",
+    "projections": "Projections",
     "tools": "Tools",
     "settings": "Settings"
   },
@@ -590,10 +591,9 @@
     "thisWillBePermanentlyRemovedFromDisk": "This will be permanently removed from disk:",
     "projections": {
       "title": "Projections",
-      "entryTitle": "Projections",
-      "entryDesc": "Search MCS, MCIMG, Redstone Archive, RedenMC and three more at once, download straight into the current instance's schematics.",
-      "open": "Open projections",
       "subtitle": "Search seven sites at once, download into the current instance's schematics",
+      "tabItems": "Projections",
+      "tabWiki": "Wiki",
       "searchPlaceholder": "Search builds or authors, e.g. \"piston door\"",
       "allSources": "All sources",
       "sortLatest": "Latest",

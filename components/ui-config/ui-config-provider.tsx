@@ -16,8 +16,9 @@ const DEFAULT_SIDEBAR_TABS: SidebarTabConfig[] = [
   { id: "launch", name: "启动", visible: true, canHide: false, order: 2 },
   { id: "download", name: "下载", visible: true, canHide: true, order: 3 },
   { id: "multiplayer", name: "联机", visible: true, canHide: true, order: 4 },
-  { id: "tools", name: "工具", visible: true, canHide: true, order: 5 },
-  { id: "settings", name: "设置", visible: true, canHide: false, order: 6 },
+  { id: "projections", name: "投影站", visible: true, canHide: true, order: 5 },
+  { id: "tools", name: "工具", visible: true, canHide: true, order: 6 },
+  { id: "settings", name: "设置", visible: true, canHide: false, order: 7 },
 ];
 
 /** 默认UI配置 */
