@@ -592,6 +592,8 @@
     "projections": {
       "title": "投影站",
       "subtitle": "七个站点的投影一起搜，下到当前实例的 schematics",
+      "tabItems": "投影",
+      "tabWiki": "Wiki",
       "searchPlaceholder": "搜装置、搜作者，比如「活塞门」",
       "allSources": "全部来源",
       "sortLatest": "最新",

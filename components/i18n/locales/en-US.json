@@ -592,6 +592,8 @@
     "projections": {
       "title": "Projections",
       "subtitle": "Search seven sites at once, download into the current instance's schematics",
+      "tabItems": "Projections",
+      "tabWiki": "Wiki",
       "searchPlaceholder": "Search builds or authors, e.g. \"piston door\"",
       "allSources": "All sources",
       "sortLatest": "Latest",
