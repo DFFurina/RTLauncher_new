@@ -8,6 +8,7 @@ import {
   Settings,
   Globe,
   Gamepad2,
+  BookOpen,
   Box,
 } from "lucide-react"
 import Link from "next/link"
@@ -130,6 +131,7 @@ const NAV_ITEM_BASE: Omit<NavItem, "label">[] = [
   { id: "download", icon: <Download className="size-4" />, href: "/download" },
   { id: "multiplayer", icon: <Globe className="size-4" />, href: "/multiplayer" },
   { id: "projections", icon: <Box className="size-4" />, href: "/projections" },
+  { id: "wiki", icon: <BookOpen className="size-4" />, href: "/wiki" },
   { id: "tools", icon: <Wrench className="size-4" />, href: "/tools" },
   { id: "settings", icon: <Settings className="size-4" />, href: "/settings" },
 ]
@@ -141,6 +143,7 @@ const NAV_LABELS: Record<string, TranslationKey> = {
   download: "sidebar.downloads",
   multiplayer: "sidebar.multiplayer",
   projections: "sidebar.projections",
+  wiki: "sidebar.wiki",
   tools: "sidebar.tools",
   settings: "sidebar.settings",
 }

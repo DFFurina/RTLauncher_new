@@ -421,7 +421,15 @@
     "language": "Language",
     "sidebar": "Sidebar"
   },
-  "sidebar": {
+  "wiki": {
+    "title": "Wiki",
+    "subtitle": "Konata wiki: how contraptions and mechanics work",
+    "searchPlaceholder": "Search a contraption or mechanic, e.g. \"AND gate\"",
+    "allCategories": "All categories",
+    "empty": "No entries",
+    "source": "Source",
+    "offlineHint": "RedAPI is not running. Start it from the projections page."
+  },  "sidebar": {
     "home": "Home",
     "gameSettings": "Game Settings",
     "launch": "Launch",
@@ -429,6 +437,7 @@
     "downloads": "Downloads",
     "multiplayer": "Multiplayer",
     "projections": "Projections",
+    "wiki": "Wiki",
     "tools": "Tools",
     "settings": "Settings"
   },
@@ -592,8 +601,6 @@
     "projections": {
       "title": "Projections",
       "subtitle": "Search seven sites at once, download into the current instance's schematics",
-      "tabItems": "Projections",
-      "tabWiki": "Wiki",
       "searchPlaceholder": "Search builds or authors, e.g. \"piston door\"",
       "allSources": "All sources",
       "sortLatest": "Latest",

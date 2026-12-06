@@ -102,108 +102,6 @@ function openUrl(url: string) {
   else window.open(url, "_blank");
 }
 
-interface WikiEntry {
-  id: string;
-  title: string;
-  description?: string;
-  category?: string | null;
-  page_url?: string | null;
-}
-
-/** wiki 列表 + 详情，单独一块免得主组件太长 */
-function WikiPanel({
-  items,
-  loading,
-  err,
-  detail,
-  onOpen,
-  onClose,
-  onSource,
-  empty,
-}: {
-  items: WikiEntry[];
-  loading: boolean;
-  err: string | null;
-  detail: WikiEntry | null;
-  onOpen: (id: string) => void;
-  onClose: () => void;
-  onSource: (url: string) => void;
-  empty: string;
-}) {
-  if (detail) {
-    return (
-      <div className="max-w-2xl mx-auto space-y-3">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="h-7 gap-1" onClick={onClose}>
-            <ArrowLeft className="size-3.5" />
-            Wiki
-          </Button>
-          {detail.page_url && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 gap-1"
-              onClick={() => onSource(detail.page_url || "")}
-            >
-              <ExternalLink className="size-3" />
-              原站
-            </Button>
-          )}
-        </div>
-        <div className="rounded-xl border border-border bg-card p-4 space-y-2">
-          <h2 className="text-base font-semibold">{detail.title}</h2>
-          {detail.category && (
-            <Badge variant="outline" className="text-[10px]">
-              {detail.category}
-            </Badge>
-          )}
-          <p className="text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
-            {detail.description || ""}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="py-20 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        loading
-      </div>
-    );
-  }
-  if (err) {
-    return <div className="py-20 text-center text-xs text-muted-foreground">{err}</div>;
-  }
-  if (items.length === 0) {
-    return <div className="py-20 text-center text-xs text-muted-foreground">{empty}</div>;
-  }
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-      {items.map((w) => (
-        <button
-          key={w.id}
-          onClick={() => onOpen(w.id)}
-          className="text-left rounded-xl border border-border bg-card p-3 hover:border-primary/40 transition-colors"
-        >
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium truncate">{w.title}</span>
-            {w.category && (
-              <Badge variant="outline" className="text-[9px] shrink-0">
-                {w.category}
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-            {w.description || ""}
-          </p>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** 地址存本地，构建期没有 window，回退默认值 */
 function storedBase(): string {
   if (typeof window === "undefined") return DEFAULT_BASE;
@@ -240,13 +138,6 @@ export default function ProjectionsPage() {
   const reqId = useRef(0);
   const [tick, setTick] = useState(0);
 
-  // 投影 / wiki 两个 tab
-  const [mode, setMode] = useState<"items" | "wiki">("items");
-  const [wItems, setWItems] = useState<WikiEntry[]>([]);
-  const [wLoading, setWLoading] = useState(false);
-  const [wErr, setWErr] = useState<string | null>(null);
-  const [wDetail, setWDetail] = useState<WikiEntry | null>(null);
-  const [wTick, setWTick] = useState(0);
 
   const saveDir = useMemo(
     () => (instanceDir ? `${instanceDir}/schematics` : null),
@@ -468,80 +359,16 @@ export default function ProjectionsPage() {
     [baseUrl, saveDir, t]
   );
 
-  const openSource = useCallback(async (it: Item) => {
-    const url = it.page_url || it.cover_url;
-    if (!url) return;
-    try {
-      await invoke("open_external", { url });
-    } catch {
-      // 打不开就算了，页面上还能看到来源
-    }
+  const openSource = useCallback((it: Item) => {
+    openUrl(it.page_url || it.cover_url || "");
   }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "wiki") {
-      setWTick((v) => v + 1);
-      return;
-    }
     setPage(1);
     setTick((v) => v + 1);
   };
 
-  // wiki 列表：进 tab 或改关键词时拉一次
-  useEffect(() => {
-    if (mode !== "wiki" || online !== true) return;
-    let cancelled = false;
-    (async () => {
-      setWLoading(true);
-      setWErr(null);
-      try {
-        let list: WikiEntry[];
-        if (inTauri) {
-          const p = await invoke<{ items: WikiEntry[] }>("redapi_wiki", {
-            baseUrl,
-            q,
-            page: 1,
-            limit: 40,
-          });
-          list = p.items || [];
-        } else {
-          const qs = new URLSearchParams({ page: "1", limit: "40" });
-          if (q.trim()) qs.set("q", q.trim());
-          const r = await fetch(`${baseUrl}/v1/wiki/articles?${qs}`);
-          if (!r.ok) throw new Error(`${r.status}`);
-          list = ((await r.json()) as { items: WikiEntry[] }).items || [];
-        }
-        if (!cancelled) setWItems(list);
-      } catch (e) {
-        if (!cancelled) {
-          setWItems([]);
-          setWErr(String(e));
-        }
-      } finally {
-        if (!cancelled) setWLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, online, baseUrl, q, wTick]);
-
-  const openWiki = useCallback(
-    async (id: string) => {
-      try {
-        const d = inTauri
-          ? await invoke<WikiEntry>("redapi_wiki_article", { baseUrl, id })
-          : await fetch(`${baseUrl}/v1/wiki/articles/${encodeURIComponent(id)}`).then((r) =>
-              r.json()
-            );
-        setWDetail(d);
-      } catch (e) {
-        setWErr(String(e));
-      }
-    },
-    [baseUrl]
-  );
 
   const dimText = (it: Item) => {
     const d = it.dim;
@@ -559,26 +386,6 @@ export default function ProjectionsPage() {
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-semibold leading-none">{t("tools.projections.title")}</h1>
             <p className="mt-1 text-xs text-muted-foreground">{t("tools.projections.subtitle")}</p>
-          </div>
-          <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
-            {(
-              [
-                ["items", t("tools.projections.tabItems")],
-                ["wiki", t("tools.projections.tabWiki")],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setMode(key)}
-                className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
-                  mode === key
-                    ? "bg-primary/10 text-primary font-medium"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
           </div>
           {online === true && (
             <Badge variant="outline" className="text-[10px] font-mono">
@@ -643,19 +450,7 @@ export default function ProjectionsPage() {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
-        {mode === "wiki" && (
-          <WikiPanel
-            items={wItems}
-            loading={wLoading}
-            err={wErr}
-            detail={wDetail}
-            onOpen={openWiki}
-            onClose={() => setWDetail(null)}
-            onSource={openUrl}
-            empty={t("tools.projections.empty")}
-          />
-        )}
-        <div className={mode === "wiki" ? "hidden" : undefined}>
+
         {online === false ? (
           <div className="max-w-lg mx-auto mt-16 rounded-2xl border border-dashed border-border p-6 space-y-3">
             <div className="flex items-center gap-2 font-medium text-sm">
@@ -729,7 +524,15 @@ export default function ProjectionsPage() {
                     className="rounded-xl border border-border bg-card overflow-hidden flex flex-col"
                   >
                     <div className="relative aspect-video bg-muted">
-                      {cover ? (
+                      {it.cover_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={it.cover_url}
+                          alt={it.title}
+                          loading="lazy"
+                          className="size-full object-cover"
+                        />
+                      ) : cover ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={cover} alt={it.title} className="size-full object-cover" />
                       ) : (
@@ -822,7 +625,6 @@ export default function ProjectionsPage() {
           </>
         )}
 
-        </div>
 
         {notice && (
           <div className="mt-4 text-[11px] text-muted-foreground font-mono break-all">{notice}</div>
