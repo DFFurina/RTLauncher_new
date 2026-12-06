@@ -93,6 +93,13 @@ function fmtSize(n?: number | null): string {
   return `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
+/** 只出教程、没有投影的源，列表和来源下拉都不要 */
+const WIKI_SOURCES = ["konata"];
+
+function dropWiki(list: Item[]): Item[] {
+  return list.filter((it) => !WIKI_SOURCES.includes(it.source));
+}
+
 /** 浏览器里直接连服务（CORS 由服务端放开 localhost），Tauri 里走 invoke */
 const inTauri = typeof window !== "undefined" && isTauriRuntime();
 
@@ -244,7 +251,7 @@ export default function ProjectionsPage() {
           p = (await r.json()) as Page;
         }
         if (cancelled || id !== reqId.current) return;
-        setItems(p.items || []);
+        setItems(dropWiki(p.items || []));
         setTotal(p.total ?? null);
         setHasMore(!!p.has_more);
       } catch (e) {
@@ -316,27 +323,52 @@ export default function ProjectionsPage() {
       "redapi-download-finished",
       (e) => {
         const { task_id, path, error } = e.payload;
+        let failedUid: string | null = null;
         setTasks((prev) => {
           const next = { ...prev };
           for (const [uid, task] of Object.entries(next)) {
-            if (task.taskId === task_id) delete next[uid];
+            if (task.taskId === task_id) {
+              if (error) failedUid = uid;
+              delete next[uid];
+            }
           }
           return next;
         });
-        setNotice(error ? `${t("tools.projections.download")} ${error}` : `${t("tools.projections.saved")}: ${path}`);
+        if (error) {
+          // 付费/无附件的条目从接口下不下来，直接送原站
+          const it = items.find((x) => x.uid === failedUid);
+          setNotice(t("tools.projections.needSource"));
+          if (it?.page_url) openUrl(it.page_url);
+          return;
+        }
+        setNotice(`${t("tools.projections.saved")}: ${path}`);
       }
     );
     return () => {
       un1.then((f) => f()).catch(() => {});
       un2.then((f) => f()).catch(() => {});
     };
-  }, [t]);
+  }, [t, items]);
 
   const doDownload = useCallback(
     async (it: Item) => {
-      // 浏览器里没法写实例目录，直接开下载链接
+      const dlUrl = `${baseUrl}/v1/items/${encodeURIComponent(it.uid)}/download`;
+
+      // 浏览器里没法写实例目录：先探一下能不能下，下不了就送原站
       if (!inTauri) {
-        window.open(`${baseUrl}/v1/items/${encodeURIComponent(it.uid)}/download`, "_blank");
+        try {
+          const r = await fetch(dlUrl);
+          if (!r.ok) throw new Error(`${r.status}`);
+          const blob = await r.blob();
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = nameOf(it);
+          a.click();
+          URL.revokeObjectURL(a.href);
+        } catch {
+          setNotice(t("tools.projections.needSource"));
+          openUrl(it.page_url || "");
+        }
         return;
       }
       if (!saveDir) {
@@ -413,7 +445,7 @@ export default function ProjectionsPage() {
             className="h-9 rounded-md border border-border bg-background px-2 text-xs"
           >
             <option value="">{t("tools.projections.allSources")}</option>
-            {sources.map((s) => (
+            {sources.filter((s) => !WIKI_SOURCES.includes(s.id)).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>

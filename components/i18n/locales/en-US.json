@@ -421,15 +421,7 @@
     "language": "Language",
     "sidebar": "Sidebar"
   },
-  "wiki": {
-    "title": "Wiki",
-    "subtitle": "Konata wiki: how contraptions and mechanics work",
-    "searchPlaceholder": "Search a contraption or mechanic, e.g. \"AND gate\"",
-    "allCategories": "All categories",
-    "empty": "No entries",
-    "source": "Source",
-    "offlineHint": "RedAPI is not running. Start it from the projections page."
-  },  "sidebar": {
+  "sidebar": {
     "home": "Home",
     "gameSettings": "Game Settings",
     "launch": "Launch",
@@ -437,7 +429,6 @@
     "downloads": "Downloads",
     "multiplayer": "Multiplayer",
     "projections": "Projections",
-    "wiki": "Wiki",
     "tools": "Tools",
     "settings": "Settings"
   },
@@ -619,6 +610,7 @@
       "openSource": "Source",
       "saved": "Saved to",
       "needInstance": "Pick an instance on the launch page first",
+      "needSource": "This one is paid or hosted off-site, opened the source page",
       "noCover": "No preview",
       "blocks": "blocks",
       "retry": "Retry"

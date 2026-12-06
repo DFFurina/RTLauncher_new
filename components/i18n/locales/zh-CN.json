@@ -421,15 +421,7 @@
     "language": "语言",
     "sidebar": "侧边栏配置"
   },
-  "wiki": {
-    "title": "Wiki",
-    "subtitle": "刻萌百科，装置和机制的说明",
-    "searchPlaceholder": "搜装置名称或机制，比如「与门」",
-    "allCategories": "全部分类",
-    "empty": "没有条目",
-    "source": "原站",
-    "offlineHint": "RedAPI 服务没起，去投影站页点一下「启动服务」。"
-  },  "sidebar": {
+  "sidebar": {
     "home": "首页",
     "gameSettings": "游戏设置",
     "launch": "启动",
@@ -437,7 +429,6 @@
     "downloads": "下载",
     "multiplayer": "联机",
     "projections": "投影站",
-    "wiki": "Wiki",
     "tools": "工具",
     "settings": "设置"
   },
@@ -619,6 +610,7 @@
       "openSource": "原站",
       "saved": "已存到",
       "needInstance": "先在启动页选一个实例",
+      "needSource": "这条要付费或在原站获取，已打开原站",
       "noCover": "无预览",
       "blocks": "方块",
       "retry": "重试"
