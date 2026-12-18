@@ -1,0 +1,56 @@
+name: CI Check
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'branch / tag / sha to check'
+        required: true
+        default: 'main'
+      run_vitest:
+        description: 'run vitest'
+        type: boolean
+        default: true
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install JS dependencies
+        run: pnpm install --ignore-workspace --frozen-lockfile
+
+      - name: Build frontend
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Frontend tests
+        if: ${{ inputs.run_vitest != false }}
+        run: pnpm exec vitest run
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Rust tests
+        run: cargo test --lib --manifest-path src-tauri/Cargo.toml
